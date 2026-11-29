@@ -19,7 +19,7 @@ export function PublicLayout() {
     { to: '/about', label: 'About' },
     { to: '/divisions', label: 'Divisions' },
     { to: '/opportunities', label: 'Opportunities' },
-    { to: '/compare', label: 'Compare' },
+    { to: '/youtube-program', label: 'YouTube Program' },
     { to: '/directory', label: 'Directory' },
   ];
 
@@ -90,6 +90,7 @@ export function PublicLayout() {
             <div className="grid grid-cols-2 gap-2">
               {[
                 ...navLinks,
+                { to: '/compare', label: 'Compare' },
                 { to: '/capabilities', label: 'Capabilities' },
                 { to: '/why-partner', label: 'Why Partner' },
                 { to: '/what-we-offer', label: 'What We Offer' },
@@ -175,6 +176,7 @@ export function PublicLayout() {
                 <li><Link to="/what-we-offer" className="hover:text-white transition-colors">What We Offer</Link></li>
                 <li><Link to="/what-we-expect" className="hover:text-white transition-colors">What We Expect</Link></li>
                 <li><Link to="/process" className="hover:text-white transition-colors">Partnership Process</Link></li>
+                <li><Link to="/youtube-program" className="hover:text-white transition-colors">YouTube Promotion Program</Link></li>
                 <li><Link to="/apply" className="hover:text-white transition-colors">Apply Now</Link></li>
               </ul>
             </div>

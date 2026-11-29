@@ -14,10 +14,12 @@ import {
   MessageSquare,
   Send,
   Settings,
+  Youtube,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { type SidebarNavItem, WorkspaceLayout } from '../components/Layout';
 import { EmptyState, StatusIndicator } from '../components/UiPrimitives';
+import { PartnerYoutubeWorkspaceView } from '../components/YoutubeProgramViews';
 
 interface PortalOverviewData {
   organizations: Array<{
@@ -117,6 +119,7 @@ const NAV_ITEMS: SidebarNavItem[] = [
   { to: '/portal/messages', label: 'Messages', icon: MessageSquare },
   { to: '/portal/documents', label: 'Documents', icon: FileText },
   { to: '/portal/agreements', label: 'Agreements', icon: FileCheck2 },
+  { to: '/portal/youtube', label: 'YouTube Program', icon: Youtube },
   { to: '/portal/notifications', label: 'Notifications', icon: Bell },
   { to: '/portal/settings', label: 'Account Settings', icon: Settings },
 ];
@@ -162,6 +165,7 @@ export default function PartnerPortalPages() {
           <Route path="messages" element={<MessagesView data={data!} onSent={loadData} />} />
           <Route path="documents" element={<DocumentsView data={data!} onUploaded={loadData} />} />
           <Route path="agreements" element={<AgreementsView data={data!} />} />
+          <Route path="youtube" element={<PartnerYoutubeWorkspaceView />} />
           <Route path="notifications" element={<NotificationsView data={data!} onUpdated={loadData} />} />
           <Route path="settings" element={<AccountSettingsView onSaved={refreshSession} />} />
         </Routes>

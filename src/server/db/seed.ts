@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { getDb, withTransaction } from './database.ts';
 import { SEED_LEGAL_DOCUMENTS } from './legalSeedData.ts';
+import { YOUTUBE_REWARD_TIERS } from '../../shared/youtubeProgram.ts';
 
 function uuid(): string {
   return crypto.randomUUID();
@@ -71,9 +72,51 @@ export function ensureLegalDocumentsSeeded(): void {
   });
 }
 
+export function ensureYoutubeTiersSeeded(): void {
+  const db = getDb();
+  const stmt = db.prepare(`
+    INSERT INTO youtube_reward_tiers (
+      id, slug, name, views_label, min_views, max_views, reward_ram_gb,
+      min_deadline_days, max_deadline_days, badge_label, is_flagship, is_active, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      slug = excluded.slug,
+      name = excluded.name,
+      views_label = excluded.views_label,
+      min_views = excluded.min_views,
+      max_views = excluded.max_views,
+      reward_ram_gb = excluded.reward_ram_gb,
+      min_deadline_days = excluded.min_deadline_days,
+      max_deadline_days = excluded.max_deadline_days,
+      badge_label = excluded.badge_label,
+      is_flagship = excluded.is_flagship,
+      sort_order = excluded.sort_order
+  `);
+
+  withTransaction(() => {
+    for (const tier of YOUTUBE_REWARD_TIERS) {
+      stmt.run(
+        tier.id,
+        tier.slug,
+        tier.name,
+        tier.viewsLabel,
+        tier.minViews,
+        tier.maxViews,
+        tier.rewardRamGb,
+        tier.minDeadlineDays,
+        tier.maxDeadlineDays,
+        tier.badgeLabel,
+        tier.isFlagship ? 1 : 0,
+        tier.sortOrder
+      );
+    }
+  });
+}
+
 export function seedDatabaseIfEmpty(): void {
   const db = getDb();
   ensureLegalDocumentsSeeded();
+  ensureYoutubeTiersSeeded();
 
   const existingTypes = db.prepare('SELECT COUNT(*) as count FROM partnership_types').get() as {
     count: number;

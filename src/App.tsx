@@ -30,6 +30,11 @@ import {
 const ApplyPage = lazy(() => import('./pages/ApplyPage'));
 const PartnerPortalPages = lazy(() => import('./pages/PartnerPortalPages'));
 const AdminPortalPages = lazy(() => import('./pages/AdminPortalPages'));
+const YoutubeProgramPublicPage = lazy(() =>
+  import('./components/YoutubeProgramViews').then((m) => ({
+    default: m.YoutubeProgramPublicPage,
+  }))
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -107,6 +112,7 @@ export default function App() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/request-meeting" element={<RequestMeetingPage />} />
               <Route path="/apply" element={<ApplyPage />} />
+              <Route path="/youtube-program" element={<YoutubeProgramPublicPage />} />
               <Route path="/legal/privacy" element={<LegalPage defaultSlug="privacy" />} />
               <Route path="/legal/terms" element={<LegalPage defaultSlug="terms" />} />
               <Route path="/legal/:docSlug" element={<LegalPage />} />

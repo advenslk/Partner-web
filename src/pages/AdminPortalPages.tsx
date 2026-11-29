@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   Sliders,
   Users,
+  Youtube,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { type SidebarNavItem, WorkspaceLayout } from '../components/Layout';
@@ -27,6 +28,7 @@ import {
   AdminContentManagerView,
   AdminPartnershipTypesView,
 } from './AdminCmsViews';
+import AdminYoutubeView from './AdminYoutubeView';
 
 const ADMIN_NAV: SidebarNavItem[] = [
   { to: '/admin', label: 'Admin Dashboard', icon: LayoutDashboard, end: true },
@@ -41,6 +43,7 @@ const ADMIN_NAV: SidebarNavItem[] = [
   { to: '/admin/content', label: 'Website Content', icon: Layers },
   { to: '/admin/partnership-types', label: 'Partnership Types', icon: Sliders },
   { to: '/admin/benefits', label: 'Benefits', icon: FileCheck2 },
+  { to: '/admin/youtube', label: 'YouTube Promotions', icon: Youtube },
   { to: '/admin/users', label: 'Admin Users', icon: Users },
   { to: '/admin/audit-logs', label: 'Audit Logs', icon: ShieldAlert },
   { to: '/admin/settings', label: 'System Settings', icon: Settings },
@@ -75,6 +78,7 @@ export default function AdminPortalPages() {
         <Route path="content" element={<AdminContentManagerView />} />
         <Route path="partnership-types" element={<AdminPartnershipTypesView />} />
         <Route path="benefits" element={<AdminBenefitsManagerView />} />
+        <Route path="youtube" element={<AdminYoutubeView />} />
         <Route path="users" element={<AdminUsersView />} />
         <Route path="audit-logs" element={<AuditLogsView />} />
         <Route path="settings" element={<SystemSettingsView />} />

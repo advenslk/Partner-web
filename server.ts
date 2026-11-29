@@ -13,6 +13,8 @@ import publicRoutes from './src/server/routes/public.ts';
 import portalRoutes from './src/server/routes/portal.ts';
 import adminRoutes from './src/server/routes/admin.ts';
 import documentRoutes from './src/server/routes/documents.ts';
+import youtubeRoutes from './src/server/routes/youtube.ts';
+import adminYoutubeRoutes from './src/server/routes/adminYoutube.ts';
 
 async function startServer() {
   // Initialize SQLite relational database, run migrations, and seed initial records
@@ -73,6 +75,7 @@ async function startServer() {
       '/contact',
       '/request-meeting',
       '/apply',
+      '/youtube-program',
       '/legal/privacy',
       '/legal/terms',
     ];
@@ -87,8 +90,10 @@ ${paths.map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`).join('\n')}
   app.use('/api/auth', authRoutes);
   app.use('/api/public', publicRoutes);
   app.use('/api/portal', portalRoutes);
+  app.use('/api/admin/youtube', adminYoutubeRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/documents', documentRoutes);
+  app.use('/api/youtube', youtubeRoutes);
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });

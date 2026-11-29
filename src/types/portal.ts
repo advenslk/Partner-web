@@ -171,3 +171,129 @@ export interface BootstrapData {
     applicationsOpen: boolean;
   };
 }
+
+export interface YoutubeRewardTier {
+  id: string;
+  slug: string;
+  name: string;
+  views_label: string;
+  min_views: number;
+  max_views: number;
+  reward_ram_gb: number;
+  min_deadline_days: number;
+  max_deadline_days: number;
+  badge_label: string;
+  is_flagship: number;
+  sort_order: number;
+}
+
+export interface YoutubeCampaign {
+  id: string;
+  reference_code: string;
+  user_id: string;
+  organization_id: string | null;
+  organization_name?: string | null;
+  creator_name?: string;
+  creator_email?: string;
+  tier_id: string;
+  tier_name: string;
+  tier_slug?: string;
+  tier_views_label: string;
+  tier_badge_label?: string;
+  tier_is_flagship?: number;
+  youtube_video_url: string;
+  youtube_video_id: string;
+  youtube_channel_url: string;
+  promotion_description: string;
+  required_views: number;
+  reward_ram_gb: number;
+  deadline_days: number;
+  status: string;
+  reported_views: number;
+  verified_views: number;
+  started_at: string | null;
+  expires_at: string | null;
+  completed_at: string | null;
+  admin_note: string | null;
+  suspension_reason: string | null;
+  created_at: string;
+  updated_at: string;
+  claim_id?: string | null;
+  claim_status?: string | null;
+  claim_preferred_region?: string | null;
+  claim_server_purpose?: string | null;
+  assigned_server_name?: string | null;
+  assigned_server_node?: string | null;
+  assigned_server_specs?: string | null;
+  provisioning_url?: string | null;
+  claim_admin_note?: string | null;
+  claim_approved_at?: string | null;
+  claim_delivered_at?: string | null;
+  pending_verifications_count?: number;
+}
+
+export interface YoutubeViewVerification {
+  id: string;
+  campaign_id: string;
+  reference_code?: string;
+  youtube_video_url: string;
+  submitted_views: number;
+  api_fetched_views: number | null;
+  verified_views: number | null;
+  proof_url: string | null;
+  proof_document_id: string | null;
+  proof_filename?: string | null;
+  creator_note: string | null;
+  request_completion: number;
+  status: 'Pending' | 'Verified' | 'Rejected';
+  verifier_name?: string | null;
+  admin_note: string | null;
+  verified_at: string | null;
+  created_at: string;
+}
+
+export interface YoutubeProgressEvent {
+  id: string;
+  campaign_id: string;
+  reference_code?: string;
+  actor_name?: string | null;
+  event_type: string;
+  reported_views: number | null;
+  verified_views: number | null;
+  note: string | null;
+  created_at: string;
+}
+
+export interface YoutubeRewardClaim {
+  id: string;
+  campaign_id: string;
+  reference_code?: string;
+  reward_ram_gb: number;
+  preferred_region: string | null;
+  server_purpose: string | null;
+  status: 'Pending' | 'Approved' | 'Delivered' | 'Rejected';
+  assigned_server_name: string | null;
+  assigned_server_node: string | null;
+  assigned_server_specs: string | null;
+  provisioning_url: string | null;
+  admin_note: string | null;
+  reviewer_name?: string | null;
+  approved_at: string | null;
+  delivered_at: string | null;
+  created_at: string;
+}
+
+export interface YoutubeDashboardData {
+  summary: {
+    totalActiveCampaigns: number;
+    completedCampaigns: number;
+    totalViewsEarned: number;
+    totalRamRewardsEarned: number;
+    totalCampaigns: number;
+  };
+  campaigns: YoutubeCampaign[];
+  verifications: YoutubeViewVerification[];
+  progressHistory: YoutubeProgressEvent[];
+  claims: YoutubeRewardClaim[];
+}
+

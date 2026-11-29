@@ -424,6 +424,125 @@ const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_legal_acc_doc ON legal_acceptances(document_key, accepted_at);
     `,
   },
+  {
+    version: '003',
+    name: 'youtube_promotion_program',
+    sql: `
+      CREATE TABLE IF NOT EXISTS youtube_reward_tiers (
+        id TEXT PRIMARY KEY,
+        slug TEXT NOT NULL UNIQUE,
+        name TEXT NOT NULL,
+        views_label TEXT NOT NULL,
+        min_views INTEGER NOT NULL,
+        max_views INTEGER NOT NULL,
+        reward_ram_gb INTEGER NOT NULL,
+        min_deadline_days INTEGER NOT NULL,
+        max_deadline_days INTEGER NOT NULL,
+        badge_label TEXT NOT NULL,
+        is_flagship INTEGER NOT NULL DEFAULT 0,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE IF NOT EXISTS youtube_campaigns (
+        id TEXT PRIMARY KEY,
+        reference_code TEXT NOT NULL UNIQUE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        organization_id TEXT REFERENCES organizations(id) ON DELETE SET NULL,
+        tier_id TEXT NOT NULL REFERENCES youtube_reward_tiers(id),
+        youtube_video_url TEXT NOT NULL,
+        youtube_video_id TEXT NOT NULL,
+        youtube_channel_url TEXT NOT NULL,
+        promotion_description TEXT NOT NULL,
+        required_views INTEGER NOT NULL,
+        reward_ram_gb INTEGER NOT NULL,
+        deadline_days INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'Pending Approval' CHECK (
+          status IN (
+            'Pending Approval',
+            'Active',
+            'Completed',
+            'Reward Pending',
+            'Reward Claimed',
+            'Expired',
+            'Rejected',
+            'Suspended'
+          )
+        ),
+        reported_views INTEGER NOT NULL DEFAULT 0,
+        verified_views INTEGER NOT NULL DEFAULT 0,
+        started_at TEXT,
+        expires_at TEXT,
+        completed_at TEXT,
+        reviewed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        admin_note TEXT,
+        suspension_reason TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_yt_campaigns_user ON youtube_campaigns(user_id);
+      CREATE INDEX IF NOT EXISTS idx_yt_campaigns_status ON youtube_campaigns(status);
+      CREATE INDEX IF NOT EXISTS idx_yt_campaigns_expires ON youtube_campaigns(expires_at);
+
+      CREATE TABLE IF NOT EXISTS youtube_campaign_progress (
+        id TEXT PRIMARY KEY,
+        campaign_id TEXT NOT NULL REFERENCES youtube_campaigns(id) ON DELETE CASCADE,
+        actor_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        event_type TEXT NOT NULL,
+        reported_views INTEGER,
+        verified_views INTEGER,
+        note TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_yt_progress_campaign ON youtube_campaign_progress(campaign_id, created_at);
+
+      CREATE TABLE IF NOT EXISTS youtube_view_verifications (
+        id TEXT PRIMARY KEY,
+        campaign_id TEXT NOT NULL REFERENCES youtube_campaigns(id) ON DELETE CASCADE,
+        submitted_by_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        youtube_video_url TEXT NOT NULL,
+        submitted_views INTEGER NOT NULL,
+        api_fetched_views INTEGER,
+        verified_views INTEGER,
+        proof_url TEXT,
+        proof_document_id TEXT REFERENCES documents(id) ON DELETE SET NULL,
+        creator_note TEXT,
+        request_completion INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Verified', 'Rejected')),
+        verified_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        admin_note TEXT,
+        verified_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_yt_verif_campaign ON youtube_view_verifications(campaign_id, status);
+
+      CREATE TABLE IF NOT EXISTS youtube_reward_claims (
+        id TEXT PRIMARY KEY,
+        campaign_id TEXT NOT NULL UNIQUE REFERENCES youtube_campaigns(id) ON DELETE CASCADE,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        reward_ram_gb INTEGER NOT NULL,
+        preferred_region TEXT,
+        server_purpose TEXT,
+        status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Delivered', 'Rejected')),
+        assigned_server_name TEXT,
+        assigned_server_node TEXT,
+        assigned_server_specs TEXT,
+        provisioning_url TEXT,
+        admin_note TEXT,
+        reviewed_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        approved_at TEXT,
+        delivered_at TEXT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_yt_claims_user ON youtube_reward_claims(user_id, status);
+    `,
+  },
 ];
 
 export function runMigrations(): void {
