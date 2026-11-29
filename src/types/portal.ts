@@ -5,9 +5,30 @@ export type UserRole =
   | 'REVIEWER'
   | 'PARTNER';
 
+export interface UserRegistrationProfile {
+  displayName: string;
+  accountType: string;
+  country: string;
+  phoneNumber: string;
+  discordUsername: string | null;
+  dateOfBirth: string;
+  websiteUrl: string | null;
+  youtubeChannelUrl: string | null;
+  discordServerUrl: string | null;
+  tiktokProfileUrl: string | null;
+  instagramProfileUrl: string | null;
+  facebookPageUrl: string | null;
+  preferredContactMethod: string;
+  preferredLanguage: string;
+  partnershipInterest: string;
+  heardFrom: string;
+  referralCode: string | null;
+}
+
 export interface SessionUser {
   id: string;
   email: string;
+  username?: string | null;
   fullName: string;
   role: UserRole;
   emailVerified: boolean;
@@ -17,6 +38,7 @@ export interface SessionUser {
     statusUpdates: boolean;
     messages: boolean;
   };
+  profile?: UserRegistrationProfile | null;
   createdAt: string;
 }
 

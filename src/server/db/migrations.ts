@@ -543,6 +543,48 @@ const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_yt_claims_user ON youtube_reward_claims(user_id, status);
     `,
   },
+  {
+    version: '004',
+    name: 'extended_registration_profiles',
+    sql: `
+      ALTER TABLE users ADD COLUMN username TEXT;
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username ON users(lower(username)) WHERE username IS NOT NULL;
+
+      CREATE TABLE IF NOT EXISTS user_profiles (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        display_name TEXT NOT NULL,
+        account_type TEXT NOT NULL CHECK (
+          account_type IN (
+            'Individual',
+            'Content Creator',
+            'Business',
+            'Organization',
+            'Developer',
+            'Community Owner'
+          )
+        ),
+        country TEXT NOT NULL,
+        phone_number TEXT NOT NULL,
+        discord_username TEXT,
+        date_of_birth TEXT NOT NULL,
+        website_url TEXT,
+        youtube_channel_url TEXT,
+        discord_server_url TEXT,
+        tiktok_profile_url TEXT,
+        instagram_profile_url TEXT,
+        facebook_page_url TEXT,
+        preferred_contact_method TEXT NOT NULL,
+        preferred_language TEXT NOT NULL,
+        partnership_interest TEXT NOT NULL,
+        heard_from TEXT NOT NULL,
+        referral_code TEXT,
+        terms_accepted INTEGER NOT NULL DEFAULT 1,
+        privacy_accepted INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+    `,
+  },
 ];
 
 export function runMigrations(): void {
